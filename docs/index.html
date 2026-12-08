@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Loom production &amp; efficiency tracker · Open MSME</title>
+<meta name="description" content="Free offline Android app for powerloom and handloom sheds: log each loom's picks or metres, weaver, warp beam and idle reasons per shift, and see loom efficiency, why looms stand idle, output trends and when each beam will run out. Data stays on the phone.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="Loom production &amp; efficiency tracker">
+<meta property="og:description" content="Per-loom daily picks and metres, weaver, warp beam and downtime reason, turned into loom efficiency, an idle-cause Pareto and output trends. Offline, no account.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<script src="assets/theme-init.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="./">
+      <span class="dot"></span>
+      <b>Open MSME</b>
+      <span class="tag">loom efficiency</span>
+    </a>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" data-themer type="button">Theme</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div class="eyebrow">Textiles · India</div>
+      <h1>Loom production &amp; efficiency tracker</h1>
+      <p class="lede">The whiteboard shows today&rsquo;s picks, but not which looms are really earning, or why the others sit idle. Log each loom&rsquo;s shift on a phone: pick counter or metres, weaver, warp beam, and the minutes lost to warp breaks, power cuts or a missing weaver. The app works out loom efficiency, ranks the idle causes, and shows the trend.</p>
+      <div class="who">
+        <span class="pill">Powerloom and handloom shed owners and supervisors</span>
+        <span class="pill reg">On-device only</span>
+        <span class="pill reg">No account</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="card">
+      <div class="prose">
+        <h2>What it does</h2>
+        <p>Set up the shed once: each <strong>loom</strong> with the speed it is set to run at (picks per minute, the &ldquo;RPM&rdquo; on the board), your <strong>weavers</strong>, and each <strong>warp beam</strong> as it is gaited, with its length and the picks per inch (PPI) of the sort.</p>
+        <p>After every shift, log each loom: the hours it was meant to run, the <strong>pick counter reading</strong> or the <strong>metres woven</strong> (either one; with a beam chosen, the other is worked out through its PPI), the weaver, the beam, and the minutes it stood idle for each reason &mdash; <em>warp breaks, weft breaks, no weft yarn, beam change / gaiting, no beam / no order, cloth doffing, mechanical breakdown, electrical fault, power cut, no weaver, other</em>. The figures update as you type, so a wrong count shows up before it is saved.</p>
+        <p>The report, for today, 7, 30 or 90 days, for the whole shed or one loom, shows:</p>
+        <ul>
+          <li><strong>Loom efficiency</strong>, utilisation and running efficiency, against the same number of days before.</li>
+          <li><strong>Day-by-day</strong> efficiency and cloth woven.</li>
+          <li><strong>Why looms stood idle</strong>: every cause ranked by lost minutes with a running total, plus the loss nobody wrote down, and who has to act (yarn / sizing, fitter, power supply, weavers, orders).</li>
+          <li><strong>Every loom</strong>, lowest efficiency first, and <strong>every weaver</strong>.</li>
+          <li><strong>Warp beams</strong>: metres woven against beam length and roughly how many days are left at the recent rate.</li>
+          <li><strong>Weaver hours</strong> logged above a daily or weekly limit you set.</li>
+        </ul>
+
+        <h2>How it is worked out</h2>
+        <ul>
+          <li><strong>Capacity</strong> = rated picks per minute &times; scheduled minutes</li>
+          <li><strong>Loom efficiency</strong> = picks woven &divide; capacity</li>
+          <li><strong>Utilisation</strong> = (scheduled &minus; logged idle minutes) &divide; scheduled</li>
+          <li><strong>Running efficiency</strong> = picks &divide; (rated ppm &times; running minutes)</li>
+          <li><strong>Unlogged loss</strong> = (rated ppm &times; running minutes &minus; picks) &divide; rated ppm: short stops nobody wrote down, or the loom running below its set speed</li>
+          <li><strong>Metres</strong> = picks &divide; PPI &times; 2.54&nbsp;cm</li>
+        </ul>
+        <p>For one log, efficiency = utilisation &times; running efficiency, and every scheduled minute is either productive, logged idle time, or unlogged loss. Picks, minutes and centimetres are whole numbers throughout; ratios are formed only at the end. A log with no pick count and no beam (so metres cannot become picks) is left out of efficiency rather than dragging it to zero; its idle minutes still count.</p>
+
+        <h2>Worked example</h2>
+        <p>Loom 7, set to 180 picks per minute, one 12-hour day shift on beam B-101 (60s cotton sheeting, 60 PPI). Idle: warp breaks 45&nbsp;min, power cut 60&nbsp;min, weft breaks 15&nbsp;min. The pick counter read <strong>97,200</strong>.</p>
+      </div>
+      <table class="breakdown">
+        <tr><th>Step</th><th class="num">Value</th></tr>
+        <tr><td>Scheduled time</td><td class="num">720 min</td></tr>
+        <tr><td>Capacity = 180 &times; 720</td><td class="num">129,600 picks</td></tr>
+        <tr class="sub"><td>&minus; logged idle (45 + 60 + 15)</td><td class="num">120 min</td></tr>
+        <tr><td>Running time</td><td class="num">600 min</td></tr>
+        <tr><td>Utilisation = 600 &divide; 720</td><td class="num">83.3%</td></tr>
+        <tr><td>Running efficiency = 97,200 &divide; (180 &times; 600)</td><td class="num">90.0%</td></tr>
+        <tr><td>Cloth = 97,200 &divide; 60 PPI &times; 2.54 cm</td><td class="num">41.15 m</td></tr>
+        <tr class="total"><td>Loom efficiency = 97,200 &divide; 129,600</td><td class="num">75.0%</td></tr>
+      </table>
+      <div class="prose">
+        <p>Where the 180 lost minutes went (720 scheduled &minus; 540 minutes&rsquo; worth of picks):</p>
+      </div>
+      <table class="breakdown">
+        <tr><th>Cause</th><th class="num">Minutes</th><th class="num">Share</th><th class="num">Running total</th></tr>
+        <tr><td>Power cut</td><td class="num">60</td><td class="num">33.3%</td><td class="num">33.3%</td></tr>
+        <tr><td>Unlogged stops / slow running: (108,000 &minus; 97,200) &divide; 180</td><td class="num">60</td><td class="num">33.3%</td><td class="num">66.7%</td></tr>
+        <tr><td>Warp breaks</td><td class="num">45</td><td class="num">25.0%</td><td class="num">91.7%</td></tr>
+        <tr><td>Weft breaks</td><td class="num">15</td><td class="num">8.3%</td><td class="num">100.0%</td></tr>
+      </table>
+      <div class="prose">
+        <p>An hour went to short stops nobody wrote down or to the loom running slow &mdash; as much as the power cut. Warp and weft breaks together are another hour, which points at sizing and yarn quality. This exact example is one of the app&rsquo;s unit tests.</p>
+
+        <h2>Rules it touches</h2>
+        <ul>
+          <li><strong>Factories Act, 1948</strong>: a shed with 10 or more workers using power (20 or more without) is a factory under section 2(m) and must keep registers in the forms its State rules prescribe. This app is a <em>production</em> log, not one of those registers. It does flag weavers logged above a daily or weekly hour limit; the defaults are the Act&rsquo;s adult limits (section 54: nine hours a day; section 51: forty-eight hours a week), and both are editable because States amend them and the Occupational Safety, Health and Working Conditions Code, 2020 consolidates the Act. Check current rules for your State.</li>
+          <li><strong>Udyam registration</strong>: the shed&rsquo;s Udyam Registration Number can be stored and is printed at the top of every CSV export. The app only checks that it is shaped like <code>UDYAM-XX-00-0000000</code>; it does not verify it.</li>
+        </ul>
+
+        <h2>Build &amp; run</h2>
+        <p>Flutter 3.44 or newer. Connect an Android phone or start an emulator, and run:</p>
+<pre><code>git clone https://github.com/Sreenivas-Sadhu-Prabhakara/loom-production-efficiency-tracker.git
+cd loom-production-efficiency-tracker
+
+flutter pub get
+flutter run                 # on a connected phone or emulator
+
+flutter test                # efficiency, Pareto, beams, hours, storage, CSV
+flutter analyze
+
+flutter build apk --release # Android</code></pre>
+
+        <h2>What it stores</h2>
+        <p>One JSON document on the phone: your looms, weavers, beams and logs. There is no account, no server, no sync and no analytics, and the app makes no network calls. Setup has <strong>Copy production register (CSV)</strong>, and the report has <strong>Copy report (CSV)</strong>, to paste into a spreadsheet.</p>
+      </div>
+
+      <h2>Features</h2>
+      <div class="featgrid">
+        <div class="feat"><h3>Counter or tape</h3><p>Powerlooms log the pick counter; handlooms with no counter log metres. The beam&rsquo;s PPI converts one into the other.</p></div>
+        <div class="feat"><h3>Honest efficiency</h3><p>A log with no count is left out rather than counted as zero. More picks than the loom could make is flagged as a wrong count or speed.</p></div>
+        <div class="feat"><h3>Idle-cause Pareto</h3><p>Every cause in minutes, biggest first, with the unlogged loss as its own row so the lost time adds up.</p></div>
+        <div class="feat"><h3>Beam run-out</h3><p>Metres woven on each beam and about how many days remain at the recent rate, so the next beam is sized in time.</p></div>
+        <div class="feat"><h3>One weaver, many looms</h3><p>A weaver minding four looms in one shift is counted for one shift, not four, when checking hours.</p></div>
+        <div class="feat"><h3>Works with no signal</h3><p>Offline from top to bottom. No account, no login, nothing to load.</p></div>
+      </div>
+
+      <div class="note">
+        <p><strong>What this app does not do.</strong> It does <strong>not read the loom</strong>: there is no sensor or counter connection, so it knows only what someone typed. It keeps <strong>no attendance, wage or statutory register</strong>. There is <strong>no sync or backup</strong>: each phone keeps its own record, so log the whole shed on one phone, and copy the CSV regularly.</p>
+        <p>Efficiency is against the loom&rsquo;s <em>set</em> speed; if the board says 180 but the loom runs 170, running efficiency reads low. Woven metres are cloth, not warp: crimp means a beam runs out a little before woven metres reach its length. Idle reasons are a fixed list.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · open-source tool for MSMEs in India &amp; the Philippines · MIT</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>
