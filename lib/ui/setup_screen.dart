@@ -103,7 +103,8 @@ class SetupScreen extends StatelessWidget {
             title: const Text('Weaver hour limits'),
             subtitle: Text(
               '${hoursMinutes(s.dailyLimitMin)} a day, '
-              '${hoursMinutes(s.weeklyLimitMin)} a week — check your State\'s rules',
+              '${hoursMinutes(s.weeklyLimitMin)} a week${s.aboveCodeNote}'
+              ' — check your State\'s rules',
             ),
             trailing: const Icon(Icons.edit_outlined),
             onTap: () => _editLimits(context, s),
@@ -313,10 +314,11 @@ class SetupScreen extends StatelessWidget {
       builder: (_) => _FieldsDialog(
         title: 'Weaver hour limits',
         note:
-            'Since 21 Nov 2025 the limit is 8 hours a day (OSH Code, 2020, '
-            'section 25). The central rules count overtime above 8 hours a '
-            'day or 48 a week, at twice the wage rate. Check your State\'s '
-            'rules. The daily limit you set counts from 21 Nov 2025; earlier '
+            'Since 21 Nov 2025 the limit is 8 hours a day for sheds with 10 '
+            'or more workers (OSH Code, 2020, section 25). Overtime is paid '
+            'at twice the wage rate (section 27). The central rules count it '
+            'above 8 hours a day for daily-paid workers and above 48 a week '
+            'for others. Check your State\'s rules. The daily limit you set counts from 21 Nov 2025; earlier '
             'days keep ${hoursMinutes(s.dailyLimitBeforeOshMin ?? s.dailyLimitMin)}.',
         fields: [
           _Field('Hours a day', hoursText(s.dailyLimitMin), numeric: true),
@@ -358,8 +360,9 @@ class HourLimitNotice extends StatelessWidget {
       children: [
         Notice(
           'Your saved weaver limit of $saved a day is out of date since '
-          '21 Nov 2025. The limit is now $now a day (OSH Code, 2020, section '
-          '25; it replaced the Factories Act, 1948). Until you change it, a '
+          '21 Nov 2025. For sheds with 10 or more workers the limit is now '
+          '$now a day (OSH Code, 2020, section 25; it replaced the Factories '
+          'Act, 1948). Until you change it, a '
           'day of more than $now and up to $saved is not flagged. Check your '
           'State\'s rules. Days before 21 Nov 2025 keep $saved.',
           error: true,

@@ -155,4 +155,32 @@ void main() {
       expect(store.shed.settings.dailyLimitOn('2025-11-20'), 540);
     });
   }
+
+  testWidgets('a kept 9 h is never shown as the law, and the notice says who '
+      'the 8 h limit is for', (tester) async {
+    final store = await pumpApp(tester);
+    await store.update(
+      (_) => Shed.fromJson({
+        'settings': {'dailyLimitMin': 540, 'weeklyLimitMin': 2880},
+      }),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('For sheds with 10 or more workers the limit'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Keep 9 h'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Setup'));
+    await tester.pumpAndSettle();
+    final note = find.textContaining('The OSH Code limit is 8 h a day');
+    await tester.scrollUntilVisible(note, 200);
+    expect(note, findsOneWidget);
+
+    await store.update(
+      (s) => s.withSettings(s.settings.withLimits(dailyMin: 480)),
+    );
+    await tester.pumpAndSettle();
+    expect(note, findsNothing);
+  });
 }

@@ -352,7 +352,8 @@ class _HoursFlags extends StatelessWidget {
           subtitle:
               'Logged shift time above ${hoursMinutes(shed.settings.dailyLimitMin)}'
               ' a day or ${hoursMinutes(shed.settings.weeklyLimitMin)} a week '
-              '(set in Setup; check your State\'s rules).',
+              '(set in Setup; check your State\'s rules)'
+              '${shed.settings.aboveCodeNote}.',
         ),
         for (final f in flags)
           Text(

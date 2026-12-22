@@ -350,6 +350,13 @@ class Settings {
   bool get dailyLimitOutdated =>
       dailyLimitBeforeOshMin == null && dailyLimitMin > defaultDailyLimitMin;
 
+  /// Written beside a daily limit above the Code's, so a kept 9 h is never
+  /// read as the law. Empty at or below it.
+  String get aboveCodeNote => dailyLimitMin > defaultDailyLimitMin
+      ? '. The OSH Code limit is ${hoursMinutes(defaultDailyLimitMin)} a day '
+            'for sheds with 10 or more workers'
+      : '';
+
   /// The owner's choice of limits. A new daily limit counts from
   /// [oshCodeFrom]; earlier days keep the limit they had.
   Settings withLimits({required int dailyMin, int? weeklyMin}) => Settings(

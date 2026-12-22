@@ -120,7 +120,8 @@ calls and the release Android manifest declares no internet permission.
 - **Hour limits are editable defaults**: 8 h a day (9 h for days before 21 November 2025) and
   48 h a week. Most sheds follow their State's rules under the OSH Code, 2020, and those are
   still being issued: check them. The Code's limit is for establishments, which for a weaving
-  shed means 10 or more workers. Weeks run Monday to Sunday.
+  shed means 10 or more workers. Overtime is paid at twice the wage rate (s.27); the central
+  rules count it above 8 h a day for daily-paid workers and above 48 h a week for others. Weeks run Monday to Sunday.
 - **A record saved before this update keeps its saved limit** (usually 9 h) until you decide.
   The Log, Report and Setup screens say it is out of date since 21 November 2025, with one
   button to take 8 h and one to keep yours. No log is changed either way.
