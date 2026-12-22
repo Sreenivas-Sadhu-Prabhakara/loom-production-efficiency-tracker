@@ -110,6 +110,14 @@ class _DayLogState extends State<DayLog> {
               'lost when the app closes.',
               error: true,
             ),
+          if (store.readFailed)
+            const Notice(
+              'The record saved on this phone could not be read, so the app '
+              'opened empty. Your logs were not deleted: a copy is kept on '
+              'this phone. Do not clear the app\'s data. Until this is '
+              'solved, write new shifts on paper too.',
+              error: true,
+            ),
           if (store.saveError != null) Notice(store.saveError!, error: true),
           const HourLimitNotice(),
           Row(

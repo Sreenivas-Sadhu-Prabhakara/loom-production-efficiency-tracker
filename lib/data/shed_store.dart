@@ -24,6 +24,9 @@ class ShedStore extends ChangeNotifier {
 
   bool get isPersistent => _repository.isPersistent;
 
+  /// The saved record was there but could not be read, so the shed is empty.
+  bool get readFailed => _repository.readFailed;
+
   /// Set when the last write could not be stored, so the UI can say so
   /// instead of pretending the record is safe.
   String? _saveError;

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
@@ -18,20 +19,33 @@ class ShedRepository {
 
   static const String storageKey = 'loomtrack.shed.v1';
 
+  /// Where a document that could not be read is kept, so that the next save
+  /// does not destroy the only copy.
+  static const String damagedKey = '$storageKey.damaged';
+
   final SharedPreferences? _prefs;
+
+  /// True when [load] found a document it could not read.
+  bool get readFailed => _readFailed;
+  bool _readFailed = false;
 
   bool get isPersistent => _prefs != null;
 
-  /// A missing or corrupt document opens as an empty shed rather than an
-  /// error; bad rows inside a good document are dropped one by one.
+  /// A missing document opens as an empty shed. So does one that cannot be
+  /// read, but it is copied to [damagedKey] and [readFailed] is set; bad rows
+  /// inside a good document are dropped one by one.
   Shed load() {
     final raw = _prefs?.getString(storageKey);
     if (raw == null || raw.isEmpty) return Shed.empty;
     try {
-      return Shed.fromJson(jsonDecode(raw));
+      final document = jsonDecode(raw);
+      if (document is Map) return Shed.fromJson(document);
     } on FormatException {
-      return Shed.empty;
+      // Falls through to the damaged case below.
     }
+    _readFailed = true;
+    unawaited(_prefs?.setString(damagedKey, raw));
+    return Shed.empty;
   }
 
   /// Returns false if the platform refused to store it.
@@ -41,5 +55,9 @@ class ShedRepository {
     return prefs.setString(storageKey, jsonEncode(shed.toJson()));
   }
 
-  Future<bool> clear() async => await _prefs?.remove(storageKey) ?? true;
+  Future<bool> clear() async {
+    _readFailed = false;
+    await _prefs?.remove(damagedKey);
+    return await _prefs?.remove(storageKey) ?? true;
+  }
 }

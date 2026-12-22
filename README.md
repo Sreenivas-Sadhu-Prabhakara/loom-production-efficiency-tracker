@@ -136,6 +136,8 @@ calls and the release Android manifest declares no internet permission.
   metres reach its length; the run-out estimate is a guide.
 - **Fixed idle-reason list**; scheduled time excludes rest breaks by design (enter the time the
   loom was meant to run).
+- **A saved record the app cannot read** opens as an empty shed with a red notice, and a copy of
+  the unread record stays on the phone. The app has no screen to repair it.
 - **No sync, no backup.** Log the whole shed on one phone and copy the CSV regularly. Clearing
   the app's data loses the record.
 - **English-only interface. Android only** as shipped.
