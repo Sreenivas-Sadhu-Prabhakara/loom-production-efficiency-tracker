@@ -97,12 +97,13 @@ class SetupScreen extends StatelessWidget {
             trailing: const Icon(Icons.edit_outlined),
             onTap: () => _editShed(context, s),
           ),
+          const HourLimitNotice(),
           ListTile(
             contentPadding: EdgeInsets.zero,
             title: const Text('Weaver hour limits'),
             subtitle: Text(
               '${hoursMinutes(s.dailyLimitMin)} a day, '
-              '${hoursMinutes(s.weeklyLimitMin)} a week — check current rules',
+              '${hoursMinutes(s.weeklyLimitMin)} a week — check your State\'s rules',
             ),
             trailing: const Icon(Icons.edit_outlined),
             onTap: () => _editLimits(context, s),
@@ -296,6 +297,7 @@ class SetupScreen extends StatelessWidget {
             shedName: v[0].trim(),
             udyamNumber: udyam,
             dailyLimitMin: s.dailyLimitMin,
+            dailyLimitBeforeOshMin: s.dailyLimitBeforeOshMin,
             weeklyLimitMin: s.weeklyLimitMin,
           );
         },
@@ -311,9 +313,11 @@ class SetupScreen extends StatelessWidget {
       builder: (_) => _FieldsDialog(
         title: 'Weaver hour limits',
         note:
-            'Defaults follow the Factories Act, 1948 (9 hours a day, 48 a '
-            'week for adults). States amend these and the OSH Code, 2020 '
-            'consolidates the Act: check current rules for your state.',
+            'Since 21 Nov 2025 the limit is 8 hours a day (OSH Code, 2020, '
+            'section 25). The central rules count overtime above 8 hours a '
+            'day or 48 a week, at twice the wage rate. Check your State\'s '
+            'rules. The daily limit you set counts from 21 Nov 2025; earlier '
+            'days keep ${hoursMinutes(s.dailyLimitBeforeOshMin ?? s.dailyLimitMin)}.',
         fields: [
           _Field('Hours a day', hoursText(s.dailyLimitMin), numeric: true),
           _Field('Hours a week', '${s.weeklyLimitMin ~/ 60}', numeric: true),
@@ -321,21 +325,61 @@ class SetupScreen extends StatelessWidget {
         build: (v) {
           final day = parseHoursToMinutes(v[0]);
           final week = parseWhole(v[1], max: 168);
-          if (day == null) throw ArgumentError('Hours a day like 9 or 8:30.');
+          if (day == null) throw ArgumentError('Hours a day like 8 or 7:30.');
           if (week == null || week == 0) {
             throw ArgumentError('Hours a week must be 1 to 168.');
           }
-          return Settings(
-            shedName: s.shedName,
-            udyamNumber: s.udyamNumber,
-            dailyLimitMin: day,
-            weeklyLimitMin: week * 60,
-          );
+          return s.withLimits(dailyMin: day, weeklyMin: week * 60);
         },
       ),
     );
     if (r == null || !context.mounted) return;
     await _apply(context, (x) => x.withSettings(r.value as Settings));
+  }
+}
+
+/// Shown while the saved daily limit is the old law's: says which figure is
+/// out of date and since when, and changes it only when the owner taps.
+class HourLimitNotice extends StatelessWidget {
+  const HourLimitNotice({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final s = ShedScope.of(context).shed.settings;
+    if (!s.dailyLimitOutdated) return const SizedBox.shrink();
+    final saved = hoursMinutes(s.dailyLimitMin);
+    final now = hoursMinutes(Settings.defaultDailyLimitMin);
+    void choose(int dailyMin) => SetupScreen._apply(
+      context,
+      (x) => x.withSettings(x.settings.withLimits(dailyMin: dailyMin)),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Notice(
+          'Your saved weaver limit of $saved a day is out of date since '
+          '21 Nov 2025. The limit is now $now a day (OSH Code, 2020, section '
+          '25; it replaced the Factories Act, 1948). Until you change it, a '
+          'day of more than $now and up to $saved is not flagged. Check your '
+          'State\'s rules. Days before 21 Nov 2025 keep $saved.',
+          error: true,
+        ),
+        Wrap(
+          spacing: 8,
+          children: [
+            FilledButton(
+              onPressed: () => choose(Settings.defaultDailyLimitMin),
+              child: Text('Use $now a day'),
+            ),
+            TextButton(
+              onPressed: () => choose(s.dailyLimitMin),
+              child: Text('Keep $saved'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+      ],
+    );
   }
 }
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:loomtrack/data/shed_repository.dart';
 import 'package:loomtrack/data/shed_store.dart';
+import 'package:loomtrack/domain/model.dart';
 import 'package:loomtrack/main.dart';
 
 /// The real widget tree over a record held in memory, with a fixed "today".
@@ -121,4 +122,37 @@ void main() {
     );
     expect(find.textContaining('41.15 m of 1000.00 m'), findsOneWidget);
   });
+
+  for (final scale in [1.0, 1.3]) {
+    testWidgets('a saved 9 h limit is named and replaced in one tap, on a '
+        'phone at text scale $scale', (tester) async {
+      final store = await pumpApp(tester);
+      tester.view.physicalSize = const Size(390, 844);
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await store.update(
+        (_) => Shed.fromJson({
+          'settings': {'dailyLimitMin': 540, 'weeklyLimitMin': 2880},
+        }),
+      );
+      await tester.pumpAndSettle();
+      final notice = find.textContaining('out of date since 21 Nov 2025');
+      expect(notice, findsOneWidget);
+      await tester.tap(find.text('Setup'));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(notice, 200);
+      expect(store.shed.settings.dailyLimitMin, 540);
+
+      await tester.tap(find.text('Report'));
+      await tester.pumpAndSettle();
+      expect(notice, findsOneWidget);
+      await tester.ensureVisible(find.text('Use 8 h a day'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Use 8 h a day'));
+      await tester.pumpAndSettle();
+      expect(notice, findsNothing);
+      expect(store.shed.settings.dailyLimitMin, 480);
+      expect(store.shed.settings.dailyLimitOn('2025-11-20'), 540);
+    });
+  }
 }

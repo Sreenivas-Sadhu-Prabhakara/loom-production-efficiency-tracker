@@ -7,6 +7,7 @@ import '../domain/format.dart';
 import '../domain/model.dart';
 import '../domain/reasons.dart';
 import 'app_scope.dart';
+import 'setup_screen.dart';
 import 'widgets.dart';
 
 /// Efficiency, idle causes and output trend for a period, for the whole shed
@@ -82,6 +83,8 @@ class _ReportScreenState extends State<ReportScreen> {
           ),
           const SizedBox(height: 8),
           Text('${longDay(q.from)} – ${longDay(q.to)}'),
+          const SizedBox(height: 8),
+          const HourLimitNotice(),
           if (entries.isEmpty)
             const Padding(
               padding: EdgeInsets.only(top: 32),
@@ -349,7 +352,7 @@ class _HoursFlags extends StatelessWidget {
           subtitle:
               'Logged shift time above ${hoursMinutes(shed.settings.dailyLimitMin)}'
               ' a day or ${hoursMinutes(shed.settings.weeklyLimitMin)} a week '
-              '(set in Setup; check current rules for your state).',
+              '(set in Setup; check your State\'s rules).',
         ),
         for (final f in flags)
           Text(

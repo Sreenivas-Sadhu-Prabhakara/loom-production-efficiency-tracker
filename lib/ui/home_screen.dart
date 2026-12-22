@@ -111,6 +111,7 @@ class _DayLogState extends State<DayLog> {
               error: true,
             ),
           if (store.saveError != null) Notice(store.saveError!, error: true),
+          const HourLimitNotice(),
           Row(
             children: [
               IconButton(

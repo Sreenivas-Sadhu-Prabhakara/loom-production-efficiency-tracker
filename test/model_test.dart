@@ -193,7 +193,8 @@ void main() {
     test('garbage opens as an empty shed with default limits', () {
       final s = Shed.fromJson('nonsense');
       expect(s.looms, isEmpty);
-      expect(s.settings.dailyLimitMin, 540);
+      expect(s.settings.dailyLimitMin, 480);
+      expect(s.settings.dailyLimitOutdated, isFalse);
       expect(s.settings.weeklyLimitMin, 2880);
     });
   });

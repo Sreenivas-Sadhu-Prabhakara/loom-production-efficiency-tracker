@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:loomtrack/domain/efficiency.dart';
 import 'package:loomtrack/domain/model.dart';
@@ -326,7 +328,7 @@ void main() {
       expect(weaverDayMinutes(s)['w1']!['2026-12-08'], 720);
     });
 
-    test('a 12-hour shift is over the default 9-hour daily limit', () {
+    test('a 12-hour shift is over the default 8-hour daily limit', () {
       final s = workedExample();
       final flags = hoursFlags(
         s,
@@ -335,7 +337,65 @@ void main() {
       expect(flags, hasLength(1));
       expect(flags.single.weekly, isFalse);
       expect(flags.single.minutes, 720);
-      expect(flags.single.limit, 540);
+      expect(flags.single.limit, 480);
+    });
+
+    // One weaver, one shift of [minutes] on [day].
+    Shed shift(String day, int minutes) => shedWithLimits()
+        .withoutEntry('e1')
+        .withEntry(
+          entry(
+            id: 'x',
+            day: day,
+            scheduledMin: minutes,
+            weaverId: 'w1',
+            picks: 1,
+          ),
+        );
+    List<HoursFlag> flagsOn(Shed s, String day) =>
+        hoursFlags(s, Query(from: day, to: day));
+
+    test('9 h is the limit up to 20 Nov 2025, 8 h from 21 Nov 2025', () {
+      expect(flagsOn(shift('2025-11-20', 540), '2025-11-20'), isEmpty);
+      expect(flagsOn(shift('2025-11-20', 541), '2025-11-20').single.limit, 540);
+      expect(flagsOn(shift('2025-11-21', 480), '2025-11-21'), isEmpty);
+      expect(flagsOn(shift('2025-11-21', 481), '2025-11-21').single.limit, 480);
+    });
+
+    test('a saved 9 h limit is kept and reported until the owner acts', () {
+      // As the version before 22 Dec 2026 wrote it: one daily limit.
+      final json = shift('2026-12-08', 510).toJson();
+      json['settings'] = {
+        'shedName': 'Shed',
+        'udyamNumber': '',
+        'dailyLimitMin': 540,
+        'weeklyLimitMin': 2880,
+      };
+      Shed reopen(Shed s) => Shed.fromJson(jsonDecode(jsonEncode(s.toJson())));
+      var s = reopen(
+        Shed.fromJson(json).withWeaver(Weaver(id: 'n', name: 'N')),
+      );
+      expect(s.settings.dailyLimitOutdated, isTrue);
+      expect(flagsOn(s, '2026-12-08'), isEmpty);
+
+      final kept = reopen(s.withSettings(s.settings.withLimits(dailyMin: 540)));
+      expect(kept.settings.dailyLimitOutdated, isFalse);
+      expect(flagsOn(kept, '2026-12-08'), isEmpty);
+
+      s = reopen(s.withSettings(s.settings.withLimits(dailyMin: 480)));
+      expect(s.settings.dailyLimitOutdated, isFalse);
+      expect(s.settings.shedName, 'Shed');
+      expect(flagsOn(s, '2026-12-08').single.limit, 480);
+      expect(s.settings.dailyLimitOn('2025-11-20'), 540);
+    });
+
+    test('an owner\'s own old limit is kept for old days', () {
+      final s = Settings.fromJson({'dailyLimitMin': 600});
+      expect(s.dailyLimitOutdated, isTrue);
+      expect(s.withLimits(dailyMin: 480).dailyLimitOn('2025-11-20'), 600);
+      final low = Settings.fromJson({'dailyLimitMin': 450});
+      expect(low.dailyLimitOutdated, isFalse);
+      expect(low.dailyLimitOn('2025-11-20'), 450);
     });
 
     test('limits are the shed\'s own setting', () {

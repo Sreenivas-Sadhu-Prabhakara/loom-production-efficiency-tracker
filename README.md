@@ -46,8 +46,10 @@ supervisor's phone, carried down the shed, holds the whole record.
 | Idle-cause Pareto | minutes per reason + unlogged, descending, share and cumulative | `idlePareto()` |
 | Beam run-out | (length − woven) ÷ average cloth per day over the last 7 output days, rounded up | `beamProgress()` |
 | Weaver hours | per day: longest log per shift, shifts added; per Monday–Sunday week: days added | `weaverDayMinutes()`, `hoursFlags()` |
-| Factories Act, 1948 — s.54 (9 h a day) and s.51 (48 h a week) for adults | default limits for the hours flag, **editable — check current rules** for your State | `Settings` in `lib/domain/model.dart` |
-| Factories Act, 1948 — s.2(m) | explained in the docs only: 10+ workers with power (20+ without) makes the shed a factory with registers to keep | `docs/index.html` |
+| OSH Code, 2020 — s.25(1)(a): 8 h a day, from 21 November 2025 ([Gazette text](https://dgfasli.gov.in/public/Admin/Cms/AllPdf/OSH_Gazette.pdf)) | default daily limit for the hours flag on days from 21 November 2025, **editable — check your State's rules** | `Settings` in `lib/domain/model.dart` |
+| Factories Act, 1948 — s.54: 9 h a day, up to 20 November 2025 (repealed by s.143 of the Code) | daily limit for the hours flag on days before 21 November 2025, or the limit you had saved | `Settings` in `lib/domain/model.dart` |
+| 48 h a week — s.51 of the 1948 Act, and rule 69 of the OSH (Central) Rules, 2026, from 8 May 2026 ([PRS summary](https://prsindia.org/billtrack/the-occupational-safety-health-and-working-conditions-central-rules-2026)) | default weekly limit for the hours flag, **editable — check your State's rules** | `Settings` in `lib/domain/model.dart` |
+| OSH Code, 2020 — s.2(1)(w), from 21 November 2025 ([Gazette text](https://dgfasli.gov.in/public/Admin/Cms/AllPdf/OSH_Gazette.pdf)) | explained in the docs only: 20+ workers with power (40+ without) makes the shed a factory, unless State law set another number before the Code; up to 20 November 2025 it was 10+ (20+ without) under s.2(m) of the 1948 Act. 10+ workers is an establishment that must be registered | `docs/index.html` |
 | Udyam registration | Udyam Registration Number stored, shape-checked (`UDYAM-XX-00-0000000`), printed on every CSV | `looksLikeUdyam()`, `lib/domain/export.dart` |
 
 For one log, efficiency = utilisation × running efficiency, and the scheduled minutes split
@@ -111,12 +113,17 @@ calls and the release Android manifest declares no internet permission.
 ## Scope and accuracy: what it does NOT do
 
 - **It does not read the loom.** No sensor or counter connection; it knows only what was typed.
-- **Not a statutory register.** It is a production log. It does not produce the Factories Act
-  registers (adult workers, attendance, wages) in your State's prescribed forms, and the hours
-  flag is based on logged loom shifts, not attendance. It files nothing with anyone.
-- **Hour limits are editable defaults** (9 h / 48 h from the Factories Act, 1948). States amend
-  them and the OSH Code, 2020 consolidates the Act; check current rules. Weeks run Monday to
-  Sunday.
+- **Not a statutory register.** It is a production log. It does not produce the employee, wage
+  and attendance registers that replaced the Factories Act ones (Forms I, IV and IX under the
+  [central wage rules of 8 May 2026](https://www.taxmann.com/post/blog/wages-central-rules-2026-code-on-wages-chapter-wise-guide/),
+  or your State's version), and the hours flag is based on logged loom shifts, not attendance. It files nothing with anyone.
+- **Hour limits are editable defaults**: 8 h a day (9 h for days before 21 November 2025) and
+  48 h a week. Most sheds follow their State's rules under the OSH Code, 2020, and those are
+  still being issued: check them. The Code's limit is for establishments, which for a weaving
+  shed means 10 or more workers. Weeks run Monday to Sunday.
+- **A record saved before this update keeps its saved limit** (usually 9 h) until you decide.
+  The Log, Report and Setup screens say it is out of date since 21 November 2025, with one
+  button to take 8 h and one to keep yours. No log is changed either way.
 - **Udyam number is shape-checked only**, not verified with the Udyam portal (no network calls).
 - **Efficiency is against the set speed** you enter for the loom. If the loom actually runs
   slower, running efficiency reads low and the gap shows as unlogged loss.

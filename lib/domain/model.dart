@@ -291,14 +291,24 @@ class Entry {
   }
 }
 
+/// The day the Occupational Safety, Health and Working Conditions Code, 2020
+/// took the place of the Factories Act, 1948. The daily limit for a weaver
+/// follows the day of the log: before this day the old one, from it the new.
+const String oshCodeFrom = '2025-11-21';
+
 /// The shed's own details and the hour limits it checks weavers against.
 class Settings {
   Settings({
     this.shedName = '',
     this.udyamNumber = '',
     this.dailyLimitMin = defaultDailyLimitMin,
+    this.dailyLimitBeforeOshMin = factoriesActDailyLimitMin,
     this.weeklyLimitMin = defaultWeeklyLimitMin,
   }) {
+    final before = dailyLimitBeforeOshMin ?? dailyLimitMin;
+    if (before <= 0 || before > maxShiftMinutes) {
+      throw ArgumentError('Daily limit must be 1 to 24 hours.');
+    }
     if (dailyLimitMin <= 0 || dailyLimitMin > maxShiftMinutes) {
       throw ArgumentError('Daily limit must be 1 to 24 hours.');
     }
@@ -307,21 +317,54 @@ class Settings {
     }
   }
 
-  /// Defaults are the adult limits in the Factories Act, 1948 (s.54: nine
-  /// hours a day; s.51: forty-eight hours a week). States amend these and
-  /// the OSH Code, 2020 consolidates the Act, so both are editable.
-  static const int defaultDailyLimitMin = 9 * 60;
+  /// Eight hours a day: OSH Code, 2020, s.25(1)(a), from [oshCodeFrom].
+  /// https://dgfasli.gov.in/public/Admin/Cms/AllPdf/OSH_Gazette.pdf
+  /// Editable, because most sheds follow their State's rules.
+  static const int defaultDailyLimitMin = 8 * 60;
+
+  /// Nine hours a day: Factories Act, 1948, s.54, up to 20 November 2025.
+  static const int factoriesActDailyLimitMin = 9 * 60;
+
+  /// Forty-eight hours a week: Factories Act, 1948, s.51, and again rule 69
+  /// of the OSH (Central) Rules, 2026 (8 May 2026). Editable like the day.
   static const int defaultWeeklyLimitMin = 48 * 60;
 
   final String shedName;
   final String udyamNumber;
+
+  /// The daily limit for days from [oshCodeFrom] on.
   final int dailyLimitMin;
+
+  /// The daily limit for days before [oshCodeFrom]. `null` in a record saved
+  /// before the app knew both limits: [dailyLimitMin] is then the one old
+  /// limit, still used for every day until the owner decides.
+  final int? dailyLimitBeforeOshMin;
   final int weeklyLimitMin;
+
+  int dailyLimitOn(String day) => day.compareTo(oshCodeFrom) < 0
+      ? dailyLimitBeforeOshMin ?? dailyLimitMin
+      : dailyLimitMin;
+
+  /// True while the saved daily limit dates from the old law, is above the
+  /// new one, and the owner has neither taken the new limit nor kept theirs.
+  bool get dailyLimitOutdated =>
+      dailyLimitBeforeOshMin == null && dailyLimitMin > defaultDailyLimitMin;
+
+  /// The owner's choice of limits. A new daily limit counts from
+  /// [oshCodeFrom]; earlier days keep the limit they had.
+  Settings withLimits({required int dailyMin, int? weeklyMin}) => Settings(
+    shedName: shedName,
+    udyamNumber: udyamNumber,
+    dailyLimitMin: dailyMin,
+    dailyLimitBeforeOshMin: dailyLimitBeforeOshMin ?? dailyLimitMin,
+    weeklyLimitMin: weeklyMin ?? weeklyLimitMin,
+  );
 
   Map<String, Object?> toJson() => {
     'shedName': shedName,
     'udyamNumber': udyamNumber,
     'dailyLimitMin': dailyLimitMin,
+    'dailyLimitBeforeOshMin': ?dailyLimitBeforeOshMin,
     'weeklyLimitMin': weeklyLimitMin,
   };
 
@@ -332,6 +375,9 @@ class Settings {
             shedName: (r['shedName'] as String?) ?? '',
             udyamNumber: (r['udyamNumber'] as String?) ?? '',
             dailyLimitMin: (r['dailyLimitMin'] as int?) ?? defaultDailyLimitMin,
+            dailyLimitBeforeOshMin: r['dailyLimitMin'] == null
+                ? factoriesActDailyLimitMin
+                : r['dailyLimitBeforeOshMin'] as int?,
             weeklyLimitMin:
                 (r['weeklyLimitMin'] as int?) ?? defaultWeeklyLimitMin,
           ),

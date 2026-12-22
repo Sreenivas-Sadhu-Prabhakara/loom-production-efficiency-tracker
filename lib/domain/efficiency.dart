@@ -411,9 +411,10 @@ Map<String, Map<String, int>> weaverDayMinutes(Shed shed) {
 }
 
 /// Days and weeks in which a weaver's logged shift time went over the
-/// shed's limits, for days in [q] (weeks: any week touching [q], counted in
-/// full). These are logged loom shifts, not an attendance register: they
-/// flag a pattern to check, they do not prove hours worked.
+/// shed's limits (the daily one in force on that day), for days in [q]
+/// (weeks: any week touching [q], counted in full). These are logged loom
+/// shifts, not an attendance register: they flag a pattern to check, they do
+/// not prove hours worked.
 List<HoursFlag> hoursFlags(Shed shed, Query q) {
   final s = shed.settings;
   final flags = <HoursFlag>[];
@@ -427,16 +428,15 @@ List<HoursFlag> hoursFlags(Shed shed, Query q) {
       final m = perDay[d]!;
       final wk = weekStart(d);
       perWeek[wk] = (perWeek[wk] ?? 0) + m;
-      if (m > s.dailyLimitMin &&
-          d.compareTo(q.from) >= 0 &&
-          d.compareTo(q.to) <= 0) {
+      final limit = s.dailyLimitOn(d);
+      if (m > limit && d.compareTo(q.from) >= 0 && d.compareTo(q.to) <= 0) {
         flags.add(
           HoursFlag(
             weaver: w,
             period: d,
             weekly: false,
             minutes: m,
-            limit: s.dailyLimitMin,
+            limit: limit,
           ),
         );
       }
